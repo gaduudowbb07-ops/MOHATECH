@@ -1,53 +1,101 @@
 
-// Mobile navigation
+// Update these with your real contact details.
+const MOHATECH_EMAIL = "hello@mohatech.com";
+const MOHATECH_WHATSAPP = "254700000000"; // Country code + number, no + sign.
+
+document.getElementById("year").textContent = new Date().getFullYear();
+
+// Contact links
+document.getElementById("emailLink").href = `mailto:${MOHATECH_EMAIL}`;
+document.getElementById("emailLink").textContent = MOHATECH_EMAIL;
+
+document.getElementById("whatsappLink").href = `https://wa.me/${MOHATECH_WHATSAPP}`;
+
+document.querySelectorAll(".whatsapp-float, .social-links a[aria-label='WhatsApp']").forEach(link => {
+  link.href = `https://wa.me/${MOHATECH_WHATSAPP}`;
+});
+
+// Mobile menu
 const menuToggle = document.getElementById("menuToggle");
-const navLinks = document.getElementById("navLinks");
+const nav = document.getElementById("nav");
 
 menuToggle.addEventListener("click", () => {
-  navLinks.classList.toggle("active");
-
-  menuToggle.textContent =
-    navLinks.classList.contains("active") ? "✕" : "☰";
+  nav.classList.toggle("open");
 });
 
-// Close menu after selecting a link
-document.querySelectorAll(".nav-links a").forEach(link => {
-  link.addEventListener("click", () => {
-    navLinks.classList.remove("active");
-    menuToggle.textContent = "☰";
+nav.querySelectorAll("a").forEach(link => {
+  link.addEventListener("click", () => nav.classList.remove("open"));
+});
+
+// Three color themes
+const themes = [
+  { accent: "#ff9d00", second: "#ffd166" },
+  { accent: "#28a8ff", second: "#8be9ff" },
+  { accent: "#b66cff", second: "#ff79c6" }
+];
+
+let currentTheme = 0;
+
+document.getElementById("themeButton").addEventListener("click", () => {
+  currentTheme = (currentTheme + 1) % themes.length;
+  document.documentElement.style.setProperty("--accent", themes[currentTheme].accent);
+  document.documentElement.style.setProperty("--accent2", themes[currentTheme].second);
+});
+
+// Language switch
+const languageSelect = document.getElementById("language");
+
+languageSelect.addEventListener("change", () => {
+  const language = languageSelect.value;
+
+  document.querySelectorAll("[data-en][data-so]").forEach(element => {
+    element.innerHTML = element.dataset[language];
   });
+
+  document.documentElement.lang = language;
 });
 
-// Automatic copyright year
-document.getElementById("year").textContent =
-  new Date().getFullYear();
+// Scroll progress and back-to-top
+const progress = document.getElementById("progress");
+const backTop = document.getElementById("backTop");
 
-// Contact form using WhatsApp
-document.getElementById("contactForm").addEventListener("submit", function(event) {
+window.addEventListener("scroll", () => {
+  const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+  const percentage = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0;
+
+  progress.style.width = percentage + "%";
+  backTop.style.display = window.scrollY > 500 ? "block" : "none";
+});
+
+backTop.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+// Reveal animations
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("visible");
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll(".reveal").forEach(element => observer.observe(element));
+
+// Contact form: opens email app with enquiry details
+document.getElementById("contactForm").addEventListener("submit", event => {
   event.preventDefault();
 
   const name = document.getElementById("name").value.trim();
   const email = document.getElementById("email").value.trim();
+  const service = document.getElementById("service").value;
   const message = document.getElementById("message").value.trim();
 
-  if (!name || !email || !message) {
-    alert("Please complete all fields.");
-    return;
-  }
+  const subject = encodeURIComponent(`MOHATECH Project Enquiry - ${service}`);
+  const body = encodeURIComponent(
+    `Name: ${name}\nEmail: ${email}\nService: ${service}\n\nProject details:\n${message}`
+  );
 
-  // Replace with your real WhatsApp number
-  const phone = "254700000000";
-
-  const text = `Hello MOHATECH!
-
-Name: ${name}
-Email: ${email}
-
-Message:
-${message}`;
-
-  const whatsappURL =
-    `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
-
-  window.open(whatsappURL, "_blank");
+  window.location.href = `mailto:${MOHATECH_EMAIL}?subject=${subject}&body=${body}`;
 });
